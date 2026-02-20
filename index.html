@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Analytics Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2>EduAnalytics</h2>
+            </div>
+
+            <nav class="nav-links">
+                <a href="#" id="nav-dashboard" class="active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="#" id="nav-students"><i class="fa-solid fa-users"></i> Students</a>
+                <a href="#" id="nav-faculty"><i class="fa-solid fa-chalkboard-user"></i> Faculty</a>
+                <a href="#" id="nav-settings"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar">DA</div>
+                <div class="info">
+                    <h4>Admin User</h4>
+                    <p>BTech Department</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-section" class="section active">
+                <header>
+                    <h1>Dashboard Overview</h1>
+                    <div class="header-actions">
+                        <div class="search-bar">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" placeholder="Search students by ID..." id="search"
+                                onchange="searchStudent()">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="deptFilter"><i class="fa-solid fa-filter"></i> Department:</label>
+                            <select id="deptFilter">
+                                <option value="All">All Departments</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Tech">Information Tech</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="icon-box info">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Total Students</h3>
+                            <p id="totalStudents">0</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="icon-box success">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Average GPA</h3>
+                            <p id="avgGPA">0.00</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="icon-box warning">
+                            <i class="fa-regular fa-calendar-check"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>Avg Attendance</h3>
+                            <p id="avgAttendance">0%</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="icon-box danger">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <h3>At Risk</h3>
+                            <p id="riskPercentage">0%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section 1 -->
+                <div class="charts-grid-primary">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3>Department Wise Average GPA</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3>Placement Status Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="donutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section 2 -->
+                <div class="charts-grid-secondary">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3>Attendance vs GPA Correlation</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="scatterChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Risk List -->
+                    <div class="risk-list-card">
+                        <div class="card-header">
+                            <h3>High Risk Students</h3>
+                            <span class="badge" id="riskCountBadge">0 found</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="risk-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Dept</th>
+                                        <th>GPA</th>
+                                        <th>Attn%</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riskTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students View (New) -->
+            <div id="students-section" class="section hidden">
+                <header>
+                    <h1>Student Directory</h1>
+                    <div class="header-actions">
+                        <div class="search-bar large-search">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" placeholder="Search students directory..." id="studentDirectorySearch">
+                        </div>
+                    </div>
+                </header>
+                <div class="card-container">
+                    <div class="table-card">
+                        <div class="table-responsive full-height-table">
+                            <table class="data-table" id="studentsTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>GPA</th>
+                                        <th>Attendance</th>
+                                        <th>Placement</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faculty View (New) -->
+            <div id="faculty-section" class="section hidden">
+                <header>
+                    <h1>Faculty Directory</h1>
+                    <div class="header-actions">
+                        <div class="search-bar large-search">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" placeholder="Search faculty by name..." id="facultySearch">
+                        </div>
+                    </div>
+                </header>
+                <div class="faculty-grid" id="facultyGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-section" class="section hidden">
+                <header>
+                    <h1>Settings</h1>
+                </header>
+
+                <div class="settings-container">
+                    <div class="setting-card">
+                        <div class="setting-header">
+                            <h3><i class="fa-solid fa-palette"></i> Appearance</h3>
+                            <p>Customize the look and feel of your dashboard.</p>
+                        </div>
+
+                        <div class="theme-selector">
+                            <h4>Color Theme</h4>
+                            <div class="theme-options">
+                                <div class="theme-option active" data-theme="light">
+                                    <div class="color-preview"
+                                        style="background: linear-gradient(135deg, #f3f4f6 50%, #fff 50%);"></div>
+                                    <span>Light</span>
+                                </div>
+                                <div class="theme-option" data-theme="dark">
+                                    <div class="color-preview"
+                                        style="background: linear-gradient(135deg, #0d1117 50%, #161b22 50%);"></div>
+                                    <span>Dark</span>
+                                </div>
+                                <div class="theme-option" data-theme="midnight">
+                                    <div class="color-preview"
+                                        style="background: linear-gradient(135deg, #0f172a 50%, #1e293b 50%);"></div>
+                                    <span>Midnight</span>
+                                </div>
+                                <div class="theme-option" data-theme="forest">
+                                    <div class="color-preview"
+                                        style="background: linear-gradient(135deg, #052e16 50%, #0f4025 50%);"></div>
+                                    <span>Forest</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
